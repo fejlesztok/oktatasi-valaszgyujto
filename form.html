@@ -338,6 +338,30 @@
 
     }
 
+    .second-round-section {
+
+      margin-top: 28px;
+
+      padding-top: 24px;
+
+      border-top: 1px solid #eee;
+
+    }
+
+    #second-round-status {
+
+      margin-top: 16px;
+
+      font-size: 14px;
+
+      line-height: 1.5;
+
+    }
+
+    #second-round-status.success { color: #236b38; }
+
+    #second-round-status.error { color: #a32626; }
+
     .footer {
 
       margin-top: 28px;
@@ -442,7 +466,7 @@
 
     <section id="answer-section" class="answer-section" hidden>
 
-      <h2>Válaszd ki a válaszodat!</h2>
+      <h2 id="first-round-title">Válaszd ki a válaszodat!</h2>
 
       <p class="answer-description">
 
@@ -470,6 +494,20 @@
         aria-live="polite"
 
       ></p>
+
+      <section id="second-round-section" class="second-round-section" hidden>
+        <h2>Második válaszkör</h2>
+        <p class="answer-description">
+          A korábban kiválasztott hat kategória közül pontosan kettőt távolíts el.
+          A fennmaradó négy kategóriát a rendszer menti.
+        </p>
+        <div class="answer-list" id="second-round-list"></div>
+        <p class="answer-description" id="removal-count">Eltávolítva: 0 / 2</p>
+        <button id="submit-second-round" type="button" disabled>
+          Második kör beküldése
+        </button>
+        <p id="second-round-status" role="status" aria-live="polite"></p>
+      </section>
 
     </section>
 
@@ -507,6 +545,13 @@
 
     const answerList = document.getElementById("answer-list");
     const selectionCount = document.getElementById("selection-count");
+    const firstRoundTitle = document.getElementById("first-round-title");
+    const firstRoundDescription = document.getElementById("first-round-description");
+    const secondRoundSection = document.getElementById("second-round-section");
+    const secondRoundList = document.getElementById("second-round-list");
+    const removalCount = document.getElementById("removal-count");
+    const submitSecondRoundButton = document.getElementById("submit-second-round");
+    const secondRoundStatus = document.getElementById("second-round-status");
 
     // ==========================================
 
@@ -527,7 +572,7 @@
     // A válaszbeküldési Power Automate Flow URL-jét ide illeszd be.
     // Az URL aláírt hozzáférési kulcsot tartalmazhat, ezért ne oszd meg nyilvánosan.
     const ANSWER_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/ea224178c4da472c95b17b2c46a798bf/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6NOI4AkpOl-aN-mwyGyCKQk4XLaaqM4YgxGCTt0T_XI";
-
+    const SECOND_ROUND_FLOW_URL = "IDE_MASOLD";
     const params = new URLSearchParams(window.location.search);
 
     const sessionId = params.get("sessionId");
@@ -857,6 +902,155 @@
     // 9. VÁLASZOK BEKÜLDÉSE POWER AUTOMATE-BE
     // ==========================================
 
+    // ==========================================
+    // 9. MÁSODIK VÁLASZKÖR ELŐKÉSZÍTÉSE
+    // ==========================================
+
+    let initialSubmittedAnswers = [];
+
+    function getRemovedWords() {
+      return Array.from(
+        secondRoundList.querySelectorAll('input[name="removed-word"]:checked')
+      ).map((checkbox) => checkbox.value);
+    }
+
+    function updateSecondRoundState() {
+      const removedWords = getRemovedWords();
+      removalCount.textContent = `Eltávolítva: ${removedWords.length} / 2`;
+      submitSecondRoundButton.disabled =
+        removedWords.length !== 2 ||
+        !currentParticipantId ||
+        submitSecondRoundButton.dataset.submitting === "true" ||
+        submitSecondRoundButton.dataset.submitted === "true";
+    }
+
+    function showSecondRound(selectedAnswers) {
+      initialSubmittedAnswers = [...selectedAnswers];
+      answerList.hidden = true;
+      selectionCount.hidden = true;
+      submitAnswerButton.hidden = true;
+      firstRoundTitle.textContent = "Első válaszkör lezárva";
+      firstRoundDescription.hidden = true;
+      secondRoundList.innerHTML = "";
+
+      initialSubmittedAnswers.forEach((category, index) => {
+        const label = document.createElement("label");
+        label.className = "answer-option";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "removed-word";
+        checkbox.value = category;
+        checkbox.id = `removed-word-${index + 1}`;
+
+        const span = document.createElement("span");
+        span.textContent = category;
+        label.appendChild(checkbox);
+        label.appendChild(span);
+        secondRoundList.appendChild(label);
+      });
+
+      removalCount.textContent = "Eltávolítva: 0 / 2";
+      secondRoundSection.hidden = false;
+    }
+
+    secondRoundList.addEventListener("change", (event) => {
+      if (!event.target.matches('input[name="removed-word"]')) return;
+
+      const removedWords = getRemovedWords();
+      if (removedWords.length > 2) {
+        event.target.checked = false;
+      }
+      updateSecondRoundState();
+    });
+
+    submitSecondRoundButton.addEventListener("click", async () => {
+      const removedWords = getRemovedWords();
+
+      if (removedWords.length !== 2) {
+        secondRoundStatus.textContent = "Pontosan két kategóriát kell eltávolítanod.";
+        secondRoundStatus.className = "error";
+        updateSecondRoundState();
+        return;
+      }
+
+      if (!sessionId || !currentParticipantId) {
+        secondRoundStatus.textContent = "Érvényes munkamenet és résztvevői azonosító szükséges.";
+        secondRoundStatus.className = "error";
+        return;
+      }
+
+      if (!SECOND_ROUND_FLOW_URL || SECOND_ROUND_FLOW_URL.includes("IDE_MASOLD")) {
+        secondRoundStatus.textContent =
+          "A második válaszkör Power Automate Flow URL-je még nincs beállítva. Ezt a véglegesítéskor illeszd be.";
+        secondRoundStatus.className = "error";
+        return;
+      }
+
+      const remainingWords = initialSubmittedAnswers.filter(
+        (word) => !removedWords.includes(word)
+      );
+
+      submitSecondRoundButton.dataset.submitting = "true";
+      submitSecondRoundButton.disabled = true;
+      submitSecondRoundButton.textContent = "Beküldés folyamatban...";
+      secondRoundStatus.textContent = "A második válaszkör mentése folyamatban...";
+      secondRoundStatus.className = "";
+
+      try {
+        const response = await fetch(SECOND_ROUND_FLOW_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            SessionId: sessionId,
+            ParticipantId: currentParticipantId,
+            RemovedWords: removedWords,
+            RemainingWords: remainingWords
+          })
+        });
+
+        const responseText = await response.text();
+        let result = {};
+        if (responseText) {
+          try {
+            result = JSON.parse(responseText);
+          } catch {
+            throw new Error("A Power Automate nem értelmezhető JSON-választ küldött.");
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error(result.message || `A mentés sikertelen (HTTP ${response.status}).`);
+        }
+        if (result.success !== true) {
+          throw new Error(result.message || "A Power Automate nem igazolta vissza a mentést.");
+        }
+
+        secondRoundStatus.textContent =
+          "Sikeres beküldés! A két eltávolított és a négy megmaradó kategóriát elmentettük.";
+        secondRoundStatus.className = "success";
+        secondRoundList.querySelectorAll('input[name="removed-word"]').forEach((checkbox) => {
+          checkbox.disabled = true;
+        });
+        submitSecondRoundButton.dataset.submitted = "true";
+        submitSecondRoundButton.textContent = "Sikeresen beküldve";
+        submitSecondRoundButton.disabled = true;
+      } catch (error) {
+        console.error("Második válaszkör beküldési hiba:", error);
+        secondRoundStatus.textContent =
+          "A második kör mentése nem sikerült: " + error.message + " Próbáld meg újra.";
+        secondRoundStatus.className = "error";
+        submitSecondRoundButton.textContent = "Második kör beküldése";
+        updateSecondRoundState();
+      } finally {
+        delete submitSecondRoundButton.dataset.submitting;
+      }
+    });
+
+    // ==========================================
+    // 10. ELSŐ VÁLASZKÖR BEKÜLDÉSE
+    // ==========================================
+
     submitAnswerButton.addEventListener("click", async () => {
       const selectedAnswers = getSelectedAnswers();
 
@@ -927,7 +1121,7 @@ if (!ANSWER_FLOW_URL || ANSWER_FLOW_URL.includes("IDE_MASOLD")) {
         }
 
         answerStatus.textContent =
-          "Sikeres beküldés! A hat választ a rendszer elmentette.";
+          "Sikeres beküldés! A hat választ a rendszer elmentette. Most következik a második válaszkör.";
         answerStatus.className = "success";
 
         answerList.querySelectorAll('input[name="answer"]').forEach((checkbox) => {
@@ -937,6 +1131,7 @@ if (!ANSWER_FLOW_URL || ANSWER_FLOW_URL.includes("IDE_MASOLD")) {
         submitAnswerButton.dataset.submitted = "true";
         submitAnswerButton.textContent = "Sikeresen beküldve";
         submitAnswerButton.disabled = true;
+        showSecondRound(selectedAnswers);
       } catch (error) {
         console.error("Válaszbeküldési hiba:", error);
         answerStatus.textContent =
