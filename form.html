@@ -524,6 +524,10 @@
 
     // ==========================================
 
+    // A válaszbeküldési Power Automate Flow URL-jét ide illeszd be.
+    // Az URL aláírt hozzáférési kulcsot tartalmazhat, ezért ne oszd meg nyilvánosan.
+    const ANSWER_FLOW_URL = "IDE_MASOLD_BE_A_VALASZBEKULDESI_FLOW_URL";
+
     const params = new URLSearchParams(window.location.search);
 
     const sessionId = params.get("sessionId");
@@ -815,50 +819,139 @@
     }
 
     // ==========================================
-    // 8. HAT KÜLÖNBÖZŐ VÁLASZTÁS ELLENŐRZÉSE
+
     // ==========================================
+    // 8. VÁLASZKIVÁLASZTÁS ÉS DARABSZÁM
+    // ==========================================
+
+    function getSelectedAnswers() {
+      return Array.from(
+        answerList.querySelectorAll('input[name="answer"]:checked')
+      ).map((checkbox) => checkbox.value);
+    }
+
+    function updateSelectionState() {
+      const selectedAnswers = getSelectedAnswers();
+      selectionCount.textContent = `Kiválasztva: ${selectedAnswers.length} / 6`;
+      submitAnswerButton.disabled =
+        selectedAnswers.length !== 6 ||
+        !currentParticipantId ||
+        submitAnswerButton.dataset.submitting === "true" ||
+        submitAnswerButton.dataset.submitted === "true";
+    }
 
     answerList.addEventListener("change", (event) => {
       if (!event.target.matches('input[name="answer"]')) return;
 
-      const selected = Array.from(
-        answerList.querySelectorAll('input[name="answer"]:checked')
-      );
+      const selectedAnswers = getSelectedAnswers();
 
-      answerList.querySelectorAll('input[name="answer"]').forEach((checkbox) => {
-        checkbox.disabled = selected.length === 6 && !checkbox.checked;
-      });
+      // Hatnál több kategória nem választható ki.
+      if (selectedAnswers.length > 6) {
+        event.target.checked = false;
+      }
 
-      selectionCount.textContent = `Kiválasztva: ${selected.length} / 6`;
-      submitAnswerButton.disabled = selected.length !== 6;
-      answerStatus.textContent = "";
-      answerStatus.classList.remove("success", "error");
+      updateSelectionState();
     });
 
     // ==========================================
-    // 9. BEKÜLDÉS – JELENLEG CSAK FELÜLETI FUNKCIÓ
+    // 9. VÁLASZOK BEKÜLDÉSE POWER AUTOMATE-BE
     // ==========================================
 
-    submitAnswerButton.addEventListener("click", () => {
-      const selectedAnswers = Array.from(
-        answerList.querySelectorAll('input[name="answer"]:checked')
-      ).map((input) => input.value);
+    submitAnswerButton.addEventListener("click", async () => {
+      const selectedAnswers = getSelectedAnswers();
 
-      if (selectedAnswers.length !== 6 || new Set(selectedAnswers).size !== 6) return;
-
-      if (!currentParticipantId) {
-        answerStatus.textContent = "Érvénytelen résztvevői azonosító.";
-        answerStatus.classList.add("error");
+      if (selectedAnswers.length !== 6) {
+        answerStatus.textContent = "Pontosan hat kategóriát kell kiválasztanod.";
+        answerStatus.className = "error";
+        updateSelectionState();
         return;
       }
 
-      answerStatus.textContent =
-        "A hat választás rögzítve van ezen a felületen. A tényleges adatbeküldés még nincs bekötve.";
-      answerStatus.classList.remove("error", "success");
+      if (!sessionId || !currentParticipantId) {
+        answerStatus.textContent =
+          "A beküldés előtt csatlakoznod kell egy érvényes munkamenethez.";
+        answerStatus.className = "error";
+        return;
+      }
+
+      if (
+        !ANSWER_FLOW_URL ||
+        ANSWER_FLOW_URL.includes("IDE_MASOLD")
+      ) {
+        answerStatus.textContent =
+          "A válaszbeküldési Power Automate Flow URL-je még nincs beállítva.";
+        answerStatus.className = "error";
+        return;
+      }
+
+      submitAnswerButton.dataset.submitting = "true";
+      submitAnswerButton.disabled = true;
+      submitAnswerButton.textContent = "Beküldés folyamatban...";
+      answerStatus.textContent = "A válaszok beküldése folyamatban...";
+      answerStatus.className = "";
+
+      try {
+        const response = await fetch(ANSWER_FLOW_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            SessionId: sessionId,
+            ParticipantId: currentParticipantId,
+            QuestionSet: questionSet,
+            InitialWords: selectedAnswers
+          })
+        });
+
+        const responseText = await response.text();
+        let result = {};
+
+        if (responseText) {
+          try {
+            result = JSON.parse(responseText);
+          } catch {
+            throw new Error(
+              "A Power Automate nem értelmezhető JSON-választ küldött."
+            );
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || `A beküldés sikertelen (HTTP ${response.status}).`
+          );
+        }
+
+        if (result.success !== true) {
+          throw new Error(
+            result.message || "A Power Automate nem igazolta vissza a sikeres mentést."
+          );
+        }
+
+        answerStatus.textContent =
+          "Sikeres beküldés! A hat választ a rendszer elmentette.";
+        answerStatus.className = "success";
+
+        answerList.querySelectorAll('input[name="answer"]').forEach((checkbox) => {
+          checkbox.disabled = true;
+        });
+
+        submitAnswerButton.dataset.submitted = "true";
+        submitAnswerButton.textContent = "Sikeresen beküldve";
+        submitAnswerButton.disabled = true;
+      } catch (error) {
+        console.error("Válaszbeküldési hiba:", error);
+        answerStatus.textContent =
+          "A beküldés nem sikerült: " + error.message + " Próbáld meg újra.";
+        answerStatus.className = "error";
+        submitAnswerButton.textContent = "Beküldés";
+        updateSelectionState();
+      } finally {
+        delete submitAnswerButton.dataset.submitting;
+      }
     });
 
-</script>
-
+  </script>
 </body>
-
 </html>
