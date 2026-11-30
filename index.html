@@ -5,7 +5,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Oktatási válaszgyűjtő</title>
-  <link rel="stylesheet" href="./design.css">
+  <link rel="stylesheet" href="./design.css">\n
+  <style>
+    .answers-panel {
+      margin-top: 2rem;
+      padding: 1.25rem;
+      border: 1px solid #d9dfe7;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .answers-panel h3 {
+      margin-top: 0;
+    }
+
+    .answers-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .answer-card {
+      padding: 1rem;
+      border: 1px solid #e1e6ed;
+      border-radius: 10px;
+      background: #f8fafc;
+      overflow-wrap: anywhere;
+    }
+
+    .answer-card h4 {
+      margin: 0 0 0.75rem;
+    }
+
+    .answer-card .answer-question-set {
+      margin: 0 0 0.75rem;
+      color: #5b6470;
+      font-size: 0.9rem;
+    }
+
+    .answer-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .answer-words li {
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      background: #e8eef7;
+      font-size: 0.95rem;
+    }
+
+    #answers-status {
+      color: #5b6470;
+      margin-bottom: 0.5rem;
+    }
+  </style>
 </head>
 
 <body>
@@ -137,6 +196,13 @@
 
       </div>
 
+      <!-- BEKÜLDÖTT VÁLASZOK -->
+      <section id="answers-panel" class="answers-panel" aria-live="polite">
+        <h3>Beküldött válaszok</h3>
+        <p id="answers-status">Várakozás az első válaszokra...</p>
+        <div id="answers-list" class="answers-list"></div>
+      </section>
+
     </section>
 
   </main>
@@ -184,6 +250,12 @@
     const formOpenButton =
       document.getElementById("form-open-button");
 
+    const answersStatus =
+      document.getElementById("answers-status");
+
+    const answersList =
+      document.getElementById("answers-list");
+
 
     // ==========================================
     // 2. POWER AUTOMATE KAPCSOLAT
@@ -194,6 +266,10 @@
 
     const STATUS_FLOW_URL =
     "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/e853d1d6cd8c44298c198e1afae05b33/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TCmI2fbgXyvdqblGzbHNCZhtOicx7rCqa5O20dLYnaQ";
+
+    // A Sprint 08 válaszlekérdező Flow URL-jét ide kell majd beilleszteni.
+    // A teljes URL hozzáférési tokent tartalmaz; később biztonságosan cserélendő.
+    const ANSWERS_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/fc44d34cb8fc4477975999409ab3c75f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vveIVPZOrK6msJndrO3d7mnLbiYME14zStGu3oAGtQY";
 
 const FORM_URL =
   "https://fejlesztok.github.io/oktatasi-valaszgyujto/form.html";
@@ -259,7 +335,8 @@ async function updateSessionStatus(sessionId) {
 
     if (data.isFull === true) {
 
-      clearInterval(statusPollingInterval);
+      // A létszám elérte a limitet, de a válaszlekérdezésnek
+      // tovább kell futnia, mert a résztvevők még beküldhetik a válaszaikat.
       status.textContent = "A munkamenet megtelt!";
 
     }
@@ -271,6 +348,173 @@ async function updateSessionStatus(sessionId) {
   }
 
 }
+
+// ==========================================
+// 4/B. BEKÜLDÖTT VÁLASZOK LEKÉRDEZÉSE
+// ==========================================
+
+let isFetchingAnswers = false;
+
+function getInitialWords(record) {
+
+  let words = record.InitialWords;
+
+  // A SharePoint-mező lehet JSON-szöveg vagy már tömb.
+  if (typeof words === "string") {
+    try {
+      words = JSON.parse(words);
+    } catch {
+      words = words
+        .split(",")
+        .map(word => word.trim())
+        .filter(Boolean);
+    }
+  }
+
+  if (!Array.isArray(words)) {
+    return [];
+  }
+
+  return words
+    .map(word => {
+      if (typeof word === "string") return word;
+      if (word && typeof word === "object") {
+        return word.Value ?? word.value ?? word.text ?? "";
+      }
+      return String(word ?? "");
+    })
+    .filter(Boolean);
+}
+
+
+function renderSessionAnswers(records) {
+
+  answersList.replaceChildren();
+
+  if (!records.length) {
+    answersStatus.textContent =
+      "Még nem érkezett beküldött válasz ebben a munkamenetben.";
+    return;
+  }
+
+  answersStatus.textContent = `${records.length} beküldött válasz`;
+
+  records.forEach(record => {
+
+    const card = document.createElement("article");
+    card.className = "answer-card";
+
+    const heading = document.createElement("h4");
+    heading.textContent =
+      `Résztvevő ${record.ParticipantNumber ?? "–"}`;
+
+    const questionSet = document.createElement("p");
+    questionSet.className = "answer-question-set";
+    questionSet.textContent =
+      `Kérdésverzió: ${record.QuestionSet || "Nincs megadva"}`;
+
+    const wordList = document.createElement("ul");
+    wordList.className = "answer-words";
+
+    const words = getInitialWords(record);
+
+    if (words.length) {
+      words.forEach(word => {
+        const item = document.createElement("li");
+        item.textContent = word;
+        wordList.appendChild(item);
+      });
+    } else {
+      const item = document.createElement("li");
+      item.textContent = "A válaszszavak nem olvashatók.";
+      wordList.appendChild(item);
+    }
+
+    card.append(heading, questionSet, wordList);
+    answersList.appendChild(card);
+
+  });
+
+}
+
+
+async function updateSessionAnswers(sessionId) {
+
+  if (
+    !ANSWERS_FLOW_URL ||
+    ANSWERS_FLOW_URL === "IDE_MASOLD_BE_A_VALASZLEKERDEZO_FLOW_URL_JET"
+  ) {
+    answersStatus.textContent =
+      "A válaszlekérdező Flow URL-je még nincs beállítva.";
+    return;
+  }
+
+  if (isFetchingAnswers) return;
+
+  isFetchingAnswers = true;
+
+  try {
+
+    const response = await fetch(ANSWERS_FLOW_URL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      // A HTTP-trigger sémájában a mező neve SessionId.
+      body: JSON.stringify({
+        SessionId: sessionId
+      })
+
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP-hiba: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // A Response művelet body/value tartalma normál esetben tömb.
+    const records = Array.isArray(data)
+      ? data
+      : Array.isArray(data.value)
+        ? data.value
+        : null;
+
+    if (!records) {
+      throw new Error("A Flow nem rekordlistát adott vissza.");
+    }
+
+    // Csak az aktuális munkamenet rekordjai jelenhetnek meg.
+    const sessionRecords = records.filter(record =>
+      String(record.SessionId ?? "") === String(sessionId)
+    );
+
+    sessionRecords.sort((a, b) =>
+      Number(a.ParticipantNumber ?? 0) -
+      Number(b.ParticipantNumber ?? 0)
+    );
+
+    renderSessionAnswers(sessionRecords);
+
+  } catch (error) {
+
+    // Hiba esetén a korábban megjelenített kártyákat megtartjuk.
+    console.error("Válaszlekérdezési hiba:", error);
+    answersStatus.textContent =
+      "A válaszok frissítése nem sikerült. A korábban megjelenített adatok változatlanok.";
+
+  } finally {
+
+    isFetchingAnswers = false;
+
+  }
+
+}
+
+
     // ==========================================
     // 5. MUNKAMENET LÉTREHOZÁSA
     // ==========================================
@@ -421,12 +665,15 @@ if (statusPollingInterval) {
 // Az aktuális munkamenet azonosítója
 const currentSessionId = result.sessionId;
 
-// Az első lekérdezés azonnal elindul
+// Az első lekérdezések azonnal elindulnak
 updateSessionStatus(currentSessionId);
+updateSessionAnswers(currentSessionId);
 
 // Automatikus frissítés 3 másodpercenként
+// A létszám és a beküldött válaszok ugyanabban a ciklusban frissülnek.
 statusPollingInterval = setInterval(() => {
   updateSessionStatus(currentSessionId);
+  updateSessionAnswers(currentSessionId);
 }, 3000);
 
 
