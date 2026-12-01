@@ -355,9 +355,17 @@ async function updateSessionStatus(sessionId) {
 
 let isFetchingAnswers = false;
 
+
 function getInitialWords(record) {
 
-  let words = record.InitialWords;
+  // Ha a második válaszkör már megtörtént,
+  // a négy megmaradó kategóriát jelenítjük meg.
+  let words = record.RemainingWords;
+
+  // Ha még nincs második válaszkör, az első hat választ mutatjuk.
+  if (!words || words === "") {
+    words = record.InitialWords;
+  }
 
   // A SharePoint-mező lehet JSON-szöveg vagy már tömb.
   if (typeof words === "string") {
@@ -385,6 +393,7 @@ function getInitialWords(record) {
     })
     .filter(Boolean);
 }
+
 
 
 function renderSessionAnswers(records) {
