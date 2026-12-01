@@ -1,5 +1,6 @@
+
 // ==========================================
-// TANÁRI SCREEN – ALAPBEÁLLÍTÁSOK
+// TANÁRI SCREEN – ADATKEZELÉS
 // ==========================================
 
 
@@ -10,25 +11,245 @@ const sessionInfo = document.getElementById("session-info");
 const pagination = document.getElementById("screen-pagination");
 
 
-// 2. MUNKAMENET ADATAI
+// 2. POWER AUTOMATE KAPCSOLAT
+
+// Ide a meglévő ANSWERS_FLOW_URL értékét kell
+// biztonságos konfigurációból betölteni.
+const ANSWERS_FLOW_URL = "";
+
+
+// 3. MUNKAMENET ADATAI
 
 const urlParams = new URLSearchParams(window.location.search);
-
 const sessionId = urlParams.get("sessionId");
 
 
-// 3. FRISSÍTÉSI BEÁLLÍTÁSOK
+// 4. FRISSÍTÉSI BEÁLLÍTÁSOK
 
 const REFRESH_INTERVAL = 3000;
-
-let refreshTimer = null;
-let isFetchingAnswers = false;
-let currentPage = 1;
-
 const CARDS_PER_PAGE = 18;
 
+let isFetchingAnswers = false;
+let currentPage = 1;
+let sessionRecords = [];
 
-// 4. INDULÁSI ELLENŐRZÉS
+
+// 5. VÁLASZOK FELDOLGOZÁSA
+
+function getInitialWords(record) {
+
+    let words = record.RemainingWords;
+
+    if (!words || words === "") {
+        words = record.InitialWords;
+    }
+
+    if (typeof words === "string") {
+        try {
+            words = JSON.parse(words);
+        } catch {
+            words = words
+                .split(",")
+                .map(word => word.trim())
+                .filter(Boolean);
+        }
+    }
+
+    if (!Array.isArray(words)) {
+        return [];
+    }
+
+    return words
+        .map(word => {
+            if (typeof word === "string") return word;
+
+            if (word && typeof word === "object") {
+                return word.Value ?? word.value ?? word.text ?? "";
+            }
+
+            return String(word ?? "");
+        })
+        .filter(Boolean);
+}
+
+
+// 6. KÁRTYÁK MEGJELENÍTÉSE
+
+function renderSessionAnswers(records) {
+
+    participantGrid.replaceChildren();
+
+    if (!records.length) {
+        participantGrid.textContent =
+            "Még nem érkezett beküldött válasz ebben a munkamenetben.";
+
+        pagination.replaceChildren();
+        return;
+    }
+
+    const totalPages = Math.ceil(records.length / CARDS_PER_PAGE);
+
+    currentPage = Math.min(currentPage, totalPages);
+
+    const startIndex = (currentPage - 1) * CARDS_PER_PAGE;
+    const visibleRecords = records.slice(
+        startIndex,
+        startIndex + CARDS_PER_PAGE
+    );
+
+    visibleRecords.forEach(record => {
+
+        const card = document.createElement("article");
+        card.className = "participant-card";
+
+        const header = document.createElement("div");
+        header.className = "participant-card-header";
+
+        const heading = document.createElement("h3");
+        heading.className = "participant-name";
+        heading.textContent =
+            `Résztvevő ${record.ParticipantNumber ?? "–"}`;
+
+        const status = document.createElement("span");
+        status.className = "participant-status";
+        status.textContent =
+            record.RemainingWords ? "Második kör" : "Első kör";
+
+        header.append(heading, status);
+
+        const questionSet = document.createElement("p");
+        questionSet.textContent =
+            `Kérdésverzió: ${record.QuestionSet || "Nincs megadva"}`;
+
+        const wordList = document.createElement("div");
+        wordList.className = "participant-answers";
+
+        const words = getInitialWords(record);
+
+        if (words.length) {
+            words.forEach(word => {
+                const item = document.createElement("span");
+                item.className = "answer-item";
+                item.textContent = word;
+                wordList.appendChild(item);
+            });
+        } else {
+            wordList.textContent = "A válaszszavak nem olvashatók.";
+        }
+
+        card.append(header, questionSet, wordList);
+        participantGrid.appendChild(card);
+
+    });
+
+    renderPagination(totalPages);
+
+}
+
+
+// 7. LAPOZÁS
+
+function renderPagination(totalPages) {
+
+    pagination.replaceChildren();
+
+    if (totalPages <= 1) return;
+
+    const previousButton = document.createElement("button");
+    previousButton.textContent = "Előző";
+    previousButton.disabled = currentPage === 1;
+
+    previousButton.addEventListener("click", () => {
+        currentPage--;
+        renderSessionAnswers(sessionRecords);
+    });
+
+    const pageLabel = document.createElement("span");
+    pageLabel.textContent = `${currentPage} / ${totalPages}`;
+
+    const nextButton = document.createElement("button");
+    nextButton.textContent = "Következő";
+    nextButton.disabled = currentPage === totalPages;
+
+    nextButton.addEventListener("click", () => {
+        currentPage++;
+        renderSessionAnswers(sessionRecords);
+    });
+
+    pagination.append(
+        previousButton,
+        pageLabel,
+        nextButton
+    );
+}
+
+
+// 8. ADATLEKÉRDEZÉS
+
+async function updateSessionAnswers() {
+
+    if (isFetchingAnswers) return;
+
+    isFetchingAnswers = true;
+
+    try {
+
+        const response = await fetch(ANSWERS_FLOW_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                SessionId: sessionId
+            })
+
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP-hiba: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const records = Array.isArray(data)
+            ? data
+            : Array.isArray(data.value)
+                ? data.value
+                : null;
+
+        if (!records) {
+            throw new Error("A Flow nem rekordlistát adott vissza.");
+        }
+
+        const filteredRecords = records.filter(record =>
+            String(record.SessionId ?? "") === String(sessionId)
+        );
+
+        filteredRecords.sort((a, b) =>
+            Number(a.ParticipantNumber ?? 0) -
+            Number(b.ParticipantNumber ?? 0)
+        );
+
+        sessionRecords = filteredRecords;
+
+        renderSessionAnswers(sessionRecords);
+
+    } catch (error) {
+
+        console.error("Válaszlekérdezési hiba:", error);
+
+    } finally {
+
+        isFetchingAnswers = false;
+
+    }
+}
+
+
+// 9. INDÍTÁS
 
 if (!sessionId) {
 
@@ -37,8 +258,19 @@ if (!sessionId) {
     participantGrid.textContent =
         "A Tanári Screen megnyitásához szükség van egy SessionId azonosítóra.";
 
+} else if (!ANSWERS_FLOW_URL) {
+
+    sessionInfo.textContent = `Munkamenet: ${sessionId}`;
+
+    participantGrid.textContent =
+        "A válaszlekérdezés konfigurációja még nincs beállítva.";
+
 } else {
 
     sessionInfo.textContent = `Munkamenet: ${sessionId}`;
+
+    updateSessionAnswers();
+
+    setInterval(updateSessionAnswers, REFRESH_INTERVAL);
 
 }
