@@ -275,6 +275,7 @@ const FORM_URL =
   "https://fejlesztok.github.io/oktatasi-valaszgyujto/form.html";
 
 let currentFormUrl = "";
+let currentSessionId = "";
     // ==========================================
     // 4. LÉTSZÁM ELLENŐRZÉSE
     // ==========================================
@@ -672,7 +673,7 @@ if (statusPollingInterval) {
 }
 
 // Az aktuális munkamenet azonosítója
-const currentSessionId = result.sessionId;
+currentSessionId = result.sessionId;
 
 // Az első lekérdezések azonnal elindulnak
 updateSessionStatus(currentSessionId);
@@ -738,13 +739,32 @@ statusPollingInterval = setInterval(() => {
     // ==========================================
     // 10. MUNKATERÜLET MEGNYITÁSA
     // ==========================================
+workspaceButton.addEventListener("click", () => {
 
-    workspaceButton.addEventListener("click", () => {
+  if (!currentSessionId) {
+    status.textContent =
+      "Nincs aktív munkamenet.";
+    return;
+  }
 
-      status.textContent =
-        "A munkaterület megnyitása a következő fejlesztési lépésben lesz elérhető.";
+  const screenUrl = new URL(
+    "teacher-screen.html",
+    window.location.href
+  );
 
-    });
+  screenUrl.searchParams.set(
+    "sessionId",
+    currentSessionId
+  );
+
+  window.open(
+    screenUrl.href,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+});
+    
 
   </script>
 
