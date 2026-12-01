@@ -528,6 +528,28 @@
     // ==========================================
 // Második válaszkör előtti várakozási idő (másodperc)
 const SECOND_ROUND_DELAY_SECONDS = 20;
+// Második válaszkör visszaszámlálása
+function startSecondRoundCountdown(selectedAnswers) {
+    let remainingSeconds = SECOND_ROUND_DELAY_SECONDS;
+
+    answerStatus.className = "success";
+    answerStatus.textContent =
+        `A második kör ${remainingSeconds} másodperc múlva indul.`;
+
+    const countdownInterval = setInterval(() => {
+        remainingSeconds--;
+
+        if (remainingSeconds > 0) {
+            answerStatus.textContent =
+                `A második kör ${remainingSeconds} másodperc múlva indul.`;
+        } else {
+            clearInterval(countdownInterval);
+
+            answerStatus.textContent = "A második kör indul!";
+            showSecondRound(selectedAnswers);
+        }
+    }, 1000);
+}
 
     const sessionIdElement = document.getElementById("session-id");
 
@@ -1133,7 +1155,7 @@ if (!ANSWER_FLOW_URL || ANSWER_FLOW_URL.includes("IDE_MASOLD")) {
         submitAnswerButton.dataset.submitted = "true";
         submitAnswerButton.textContent = "Sikeresen beküldve";
         submitAnswerButton.disabled = true;
-        showSecondRound(selectedAnswers);
+        startSecondRoundCountdown(selectedAnswers);
       } catch (error) {
         console.error("Válaszbeküldési hiba:", error);
         answerStatus.textContent =
