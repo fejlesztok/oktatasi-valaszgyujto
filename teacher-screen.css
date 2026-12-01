@@ -1,0 +1,251 @@
+/* ==========================================
+   TANÁRI SCREEN – ALAPSTÍLUSOK
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 24px;
+
+    font-family: Arial, sans-serif;
+    color: #222;
+
+    background: #f2edf8;
+}
+
+
+/* ==========================================
+   1. TELJES KÉPERNYŐS ELRENDEZÉS
+========================================== */
+
+#teacher-screen {
+    width: 100%;
+    min-height: calc(100vh - 48px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* ==========================================
+   2. FEJLÉC
+========================================== */
+
+#screen-header {
+    width: 100%;
+    min-height: 100px;
+    padding: 22px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+
+    background: #b991e9;
+    color: #fff;
+
+    border-radius: 20px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+#screen-header h1 {
+    margin: 0;
+
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+#session-info {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: right;
+}
+
+
+/* ==========================================
+   3. TARTALMI TERÜLET
+========================================== */
+
+#screen-content {
+    width: 100%;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ==========================================
+   4. RÉSZTVEVŐI KÁRTYÁK RÁCSRENDSZERE
+========================================== */
+
+#participant-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+
+/* ==========================================
+   5. RÉSZTVEVŐI KÁRTYA – ALAP
+========================================== */
+
+.participant-card {
+    min-width: 0;
+    min-height: 220px;
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    background: #fff;
+    border: 1px solid #e3d8f0;
+    border-radius: 20px;
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ==========================================
+   6. KÁRTYA FEJLÉCE
+========================================== */
+
+.participant-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.participant-name {
+    margin: 0;
+
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.participant-status {
+    padding: 6px 12px;
+
+    background: #f2edf8;
+    color: #7850a9;
+
+    border-radius: 20px;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   7. VÁLASZOK TERÜLETE
+========================================== */
+
+.participant-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.answer-item {
+    padding: 8px 12px;
+
+    background: #f2edf8;
+    color: #4e3869;
+
+    border-radius: 10px;
+
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+
+/* ==========================================
+   8. LÁBLÉC ÉS LAPOZÁS
+========================================== */
+
+#screen-footer {
+    width: 100%;
+    min-height: 60px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#screen-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ==========================================
+   9. RESPONSIVE – KISEBB KÉPERNYŐ
+========================================== */
+
+@media (max-width: 1000px) {
+
+    #participant-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #screen-header h1 {
+        font-size: 27px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 14px;
+    }
+
+    #teacher-screen {
+        min-height: calc(100vh - 28px);
+        gap: 14px;
+    }
+
+    #screen-header {
+        padding: 18px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #screen-header h1 {
+        font-size: 23px;
+    }
+
+    #session-info {
+        text-align: left;
+        font-size: 15px;
+    }
+
+    #participant-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .participant-card {
+        min-height: 180px;
+        padding: 18px;
+    }
+}
