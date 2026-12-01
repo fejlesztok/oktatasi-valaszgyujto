@@ -15,7 +15,7 @@ const pagination = document.getElementById("screen-pagination");
 
 // Ide a meglévő ANSWERS_FLOW_URL értékét kell
 // biztonságos konfigurációból betölteni.
-const ANSWERS_FLOW_URL = "";
+const ANSWERS_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/fc44d34cb8fc4477975999409ab3c75f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vveIVPZOrK6msJndrO3d7mnLbiYME14zStGu3oAGtQY";
 
 
 // 3. MUNKAMENET ADATAI
