@@ -13,8 +13,6 @@ const pagination = document.getElementById("screen-pagination");
 
 // 2. POWER AUTOMATE KAPCSOLAT
 
-// Ide a meglévő ANSWERS_FLOW_URL értékét kell
-// biztonságos konfigurációból betölteni.
 const ANSWERS_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/fc44d34cb8fc4477975999409ab3c75f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vveIVPZOrK6msJndrO3d7mnLbiYME14zStGu3oAGtQY";
 
 
@@ -35,6 +33,45 @@ let sessionRecords = [];
 
 
 // 5. VÁLASZOK FELDOLGOZÁSA
+
+function formatQuestionSet(value) {
+
+    if (value === null || value === undefined || value === "") {
+        return "Nincs megadva";
+    }
+
+    if (typeof value === "string") {
+        return value;
+    }
+
+    if (Array.isArray(value)) {
+        return value
+            .map(item => formatQuestionSet(item))
+            .join(", ");
+    }
+
+    if (typeof value === "object") {
+
+        const label =
+            value.Value ??
+            value.value ??
+            value.Title ??
+            value.title ??
+            value.Name ??
+            value.name ??
+            value.Label ??
+            value.label;
+
+        if (label !== undefined && label !== null) {
+            return String(label);
+        }
+
+        return JSON.stringify(value);
+    }
+
+    return String(value);
+}
+
 
 function getInitialWords(record) {
 
@@ -119,7 +156,7 @@ function renderSessionAnswers(records) {
 
         const questionSet = document.createElement("p");
         questionSet.textContent =
-            `Kérdésverzió: ${record.QuestionSet || "Nincs megadva"}`;
+            `Kérdésverzió: ${formatQuestionSet(record.QuestionSet)}`;
 
         const wordList = document.createElement("div");
         wordList.className = "participant-answers";
