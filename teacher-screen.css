@@ -1,5 +1,6 @@
+
 /* ==========================================
-   TANÁRI SCREEN – ALAPSTÍLUSOK
+   TANÁRI SCREEN – VETÍTÉSI FELÜLET
 ========================================== */
 
 * {
@@ -13,31 +14,44 @@ body {
     margin: 0;
 }
 
+html {
+    height: 100%;
+}
+
 body {
     min-height: 100vh;
     min-height: 100svh;
-    padding: 24px;
+    padding: 4vh 4vw;
 
     font-family: Arial, sans-serif;
     color: #222;
 
-    background: #f2edf8;
+    background-image: url("./background_main_screen.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
 }
 
-
 /* ==========================================
-   1. TELJES KÉPERNYŐS ELRENDEZÉS
+   1. KÖZPONTI PANEL
 ========================================== */
 
 #teacher-screen {
     width: 100%;
-    min-height: calc(100vh - 48px);
+    min-height: 86vh;
+    min-height: 86svh;
+    padding: 3.5vh 3.5vw;
 
     display: flex;
     flex-direction: column;
-    gap: 20px;
-}
+    justify-content: center;
+    gap: 24px;
 
+    background: #fff;
+    border-radius: 48px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+}
 
 /* ==========================================
    2. FEJLÉC
@@ -45,35 +59,32 @@ body {
 
 #screen-header {
     width: 100%;
-    min-height: 100px;
-    padding: 22px 30px;
+    padding: 0 0 12px;
 
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
 
-    background: #b991e9;
-    color: #fff;
+    background: transparent;
+    color: #222;
 
-    border-radius: 20px;
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 #screen-header h1 {
     margin: 0;
-
-    font-size: 32px;
+    font-size: clamp(24px, 2vw, 36px);
     line-height: 1.2;
     font-weight: 700;
 }
 
 #session-info {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     text-align: right;
 }
-
 
 /* ==========================================
    3. TARTALMI TERÜLET
@@ -85,167 +96,210 @@ body {
 
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
-
 /* ==========================================
-   4. RÉSZTVEVŐI KÁRTYÁK RÁCSRENDSZERE
+   4. RÉSZTVEVŐI RÁCS
 ========================================== */
 
 #participant-grid {
     width: 100%;
 
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 24px 20px;
 }
 
-
 /* ==========================================
-   5. RÉSZTVEVŐI KÁRTYA – ALAP
+   5. RÉSZTVEVŐI KÁRTYA
 ========================================== */
 
 .participant-card {
     min-width: 0;
-    min-height: 220px;
-    padding: 24px;
+    min-height: 190px;
+    padding: 22px 14px;
 
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 16px;
 
     background: #fff;
-    border: 1px solid #e3d8f0;
-    border-radius: 20px;
+    border: 1px solid #444;
+    border-radius: 18px;
 
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: none;
 }
-
 
 /* ==========================================
    6. KÁRTYA FEJLÉCE
 ========================================== */
 
 .participant-card-header {
+    width: 100%;
+
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    gap: 12px;
+    gap: 5px;
 }
 
 .participant-name {
     margin: 0;
-
-    font-size: 23px;
+    font-size: 20px;
     line-height: 1.2;
     font-weight: 700;
 }
 
 .participant-status {
-    padding: 6px 12px;
+    padding: 4px 8px;
 
     background: #f2edf8;
     color: #7850a9;
 
     border-radius: 20px;
 
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
 }
 
-
 /* ==========================================
-   7. VÁLASZOK TERÜLETE
+   7. VÁLASZOK – SZÍNES SÁVOK
 ========================================== */
 
 .participant-answers {
+    width: 100%;
+
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
 }
 
 .answer-item {
-    padding: 8px 12px;
+    width: 82%;
+    min-height: 13px;
+    padding: 0;
 
-    background: #f2edf8;
-    color: #4e3869;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 
-    border-radius: 10px;
+    background: #38b54a;
+    color: transparent;
 
-    font-size: 16px;
-    line-height: 1.3;
+    border-radius: 0;
+    font-size: 0;
+    line-height: 13px;
 }
 
+/* A kategóriák egymás után eltérő színeket kapnak */
+
+.answer-item:nth-child(6n + 1) {
+    background: #38b54a;
+}
+
+.answer-item:nth-child(6n + 2) {
+    background: #00d9df;
+}
+
+.answer-item:nth-child(6n + 3) {
+    background: #e500d9;
+}
+
+.answer-item:nth-child(6n + 4) {
+    background: #00e500;
+}
+
+.answer-item:nth-child(6n + 5) {
+    background: #f0ed00;
+}
+
+.answer-item:nth-child(6n + 6) {
+    background: #ed0000;
+}
 
 /* ==========================================
-   8. LÁBLÉC ÉS LAPOZÁS
+   8. LAPOZÁS
 ========================================== */
 
 #screen-footer {
     width: 100%;
-    min-height: 60px;
+    min-height: 40px;
 
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
 }
 
 #screen-pagination {
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 }
 
+#screen-pagination button {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #78458c;
+    color: #fff;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#screen-pagination button:hover {
+    background: #9b64ad;
+}
 
 /* ==========================================
-   9. RESPONSIVE – KISEBB KÉPERNYŐ
+   9. KISEBB KÉPERNYŐK
 ========================================== */
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
+    body {
+        padding: 20px;
+    }
 
+    #teacher-screen {
+        padding: 28px;
+        border-radius: 30px;
+    }
+
+    #participant-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
     #participant-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    #screen-header h1 {
-        font-size: 27px;
-    }
-}
-
-@media (max-width: 650px) {
-
-    body {
-        padding: 14px;
-    }
-
     #teacher-screen {
-        min-height: calc(100vh - 28px);
-        gap: 14px;
+        padding: 20px;
     }
 
     #screen-header {
-        padding: 18px;
         flex-direction: column;
         align-items: flex-start;
     }
 
-    #screen-header h1 {
-        font-size: 23px;
-    }
-
     #session-info {
         text-align: left;
-        font-size: 15px;
-    }
-
-    #participant-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .participant-card {
-        min-height: 180px;
-        padding: 18px;
     }
 }
