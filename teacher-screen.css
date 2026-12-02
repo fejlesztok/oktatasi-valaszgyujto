@@ -317,3 +317,47 @@ body {
         min-height: 44px;
     }
 }
+
+/* ==========================================
+   10. VETÍTÉSI MÉRETEZÉS – FINOMHANGOLÁS
+========================================== */
+
+#participant-grid {
+    align-content: start;
+    grid-auto-rows: minmax(280px, auto);
+}
+
+.participant-card {
+    min-height: 280px;
+    height: auto;
+    justify-content: flex-start;
+    padding: 20px 16px;
+    gap: 12px;
+}
+
+.participant-answers {
+    width: 100%;
+    gap: 7px;
+}
+
+.answer-item {
+    width: 100%;
+    min-height: 32px;
+    padding: 7px 10px;
+    font-size: clamp(13px, 1vw, 18px);
+    line-height: 1.25;
+}
+
+.participant-name {
+    font-size: clamp(17px, 1.3vw, 24px);
+}
+
+@media (max-width: 1200px) {
+    #participant-grid {
+        grid-auto-rows: auto;
+    }
+
+    .participant-card {
+        min-height: 280px;
+    }
+}
