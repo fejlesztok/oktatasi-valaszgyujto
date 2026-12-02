@@ -105,10 +105,12 @@ body {
 
 #participant-grid {
     width: 100%;
+    flex: 1;
 
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(190px, 1fr));
+    align-content: center;
     gap: 24px 20px;
 }
 
