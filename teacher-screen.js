@@ -14,8 +14,7 @@ const pagination = document.getElementById("screen-pagination");
 // 2. POWER AUTOMATE KAPCSOLAT
 
 // Hagyd meg itt a jelenlegi, működő Power Automate URL-edet!
-const ANSWERS_FLOW_URL = "A_JELENLEGI_POWER_AUTOMATE_URL";
-
+const ANSWERS_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/fc44d34cb8fc4477975999409ab3c75f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vveIVPZOrK6msJndrO3d7mnLbiYME14zStGu3oAGtQY";
 
  // 3. MUNKAMENET ADATAI
 
