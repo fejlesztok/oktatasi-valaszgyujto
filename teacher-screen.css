@@ -113,6 +113,8 @@ body {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 24px 20px;
+
+    align-content: start;
 }
 
 /* ==========================================
@@ -122,14 +124,14 @@ body {
 .participant-card {
     width: 100%;
     min-width: 0;
-    min-height: 190px;
-    padding: 22px 14px;
+    min-height: 230px;
+    padding: 24px 18px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 20px;
 
     background: #fff;
     border: 1px solid #444;
@@ -149,31 +151,31 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
 }
 
 .participant-name {
     margin: 0;
-    font-size: clamp(14px, 1.1vw, 20px);
+    font-size: clamp(16px, 1.25vw, 22px);
     line-height: 1.2;
     font-weight: 700;
     text-align: center;
 }
 
 .participant-status {
-    padding: 4px 8px;
+    padding: 5px 10px;
 
     background: #f2edf8;
     color: #7850a9;
 
     border-radius: 20px;
 
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
 }
 
 /* ==========================================
-   7. VÁLASZOK – SZÖVEGES SZÍNES SÁVOK
+   7. VÁLASZOK – KATEGÓRIA SZERINTI SZÍNEZÉS
 ========================================== */
 
 .participant-answers {
@@ -182,13 +184,20 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
 }
 
+/*
+   Fontos:
+   Nincs nth-child() színezés.
+   A háttérszínt a JavaScript állítja be
+   a válasz kategóriája alapján.
+*/
+
 .answer-item {
-    width: 88%;
-    min-height: 24px;
-    padding: 5px 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
 
     display: flex;
     justify-content: center;
@@ -198,40 +207,15 @@ body {
     white-space: normal;
     text-align: center;
 
-    background: #38b54a;
-    color: #222;
+    /* Alapértelmezett szín, ha a JS nem talál kategóriát. */
+    background: #64748b;
+    color: #fff;
 
-    border-radius: 0;
+    border-radius: 10px;
 
-    font-size: clamp(10px, 0.85vw, 15px);
-    font-weight: 600;
-    line-height: 1.25;
-}
-
-/* A kategóriák színei */
-
-.answer-item:nth-child(6n + 1) {
-    background: #38b54a;
-}
-
-.answer-item:nth-child(6n + 2) {
-    background: #00d9df;
-}
-
-.answer-item:nth-child(6n + 3) {
-    background: #e500d9;
-}
-
-.answer-item:nth-child(6n + 4) {
-    background: #00e500;
-}
-
-.answer-item:nth-child(6n + 5) {
-    background: #f0ed00;
-}
-
-.answer-item:nth-child(6n + 6) {
-    background: #ed0000;
+    font-size: clamp(14px, 1.05vw, 19px);
+    font-weight: 700;
+    line-height: 1.3;
 }
 
 /* ==========================================
@@ -277,6 +261,11 @@ body {
     background: #9b64ad;
 }
 
+#screen-pagination button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 /* ==========================================
    9. KISEBB KÉPERNYŐK
 ========================================== */
@@ -300,7 +289,7 @@ body {
     }
 
     .participant-card {
-        min-height: 190px;
+        min-height: 230px;
     }
 }
 
@@ -321,5 +310,10 @@ body {
 
     #session-info {
         text-align: left;
+    }
+
+    .answer-item {
+        font-size: 14px;
+        min-height: 44px;
     }
 }
