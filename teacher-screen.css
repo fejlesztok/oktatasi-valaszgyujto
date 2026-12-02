@@ -361,3 +361,22 @@ body {
         min-height: 280px;
     }
 }
+
+/* Kártyák magasságának igazítása a tartalomhoz */
+
+#participant-grid {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(280px, auto);
+    align-content: start;
+    overflow: visible;
+}
+
+.participant-card {
+    height: auto;
+    min-height: 280px;
+    align-self: start;
+}
+
+.participant-answers {
+    flex-shrink: 0;
+}
