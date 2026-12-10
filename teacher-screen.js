@@ -13,10 +13,10 @@ const pagination = document.getElementById("screen-pagination");
 
 // 2. POWER AUTOMATE KAPCSOLAT
 
-// Hagyd meg itt a jelenlegi, működő Power Automate URL-edet!
 const ANSWERS_FLOW_URL = "https://default003fcf5734804f89ac3a530d8d046c.be.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/fc44d34cb8fc4477975999409ab3c75f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vveIVPZOrK6msJndrO3d7mnLbiYME14zStGu3oAGtQY";
 
- // 3. MUNKAMENET ADATAI
+
+// 3. MUNKAMENET ADATAI
 
 const urlParams = new URLSearchParams(window.location.search);
 const sessionId = urlParams.get("sessionId");
@@ -65,8 +65,6 @@ const CATEGORY_GROUPS = {
 };
 
 
-// Minden kategóriához saját, állandó szín tartozik.
-
 const CATEGORY_COLORS = {
 
     A: [
@@ -97,8 +95,6 @@ const CATEGORY_COLORS = {
 
 };
 
-
-// Kategóriák keresőtáblájának létrehozása.
 
 const categoryLookup = new Map();
 
@@ -194,7 +190,6 @@ function getWordText(word) {
 function getCategoryData(word) {
 
     const text = getWordText(word);
-
     const normalizedText = text.toLocaleLowerCase("hu").trim();
 
     return categoryLookup.get(normalizedText) ?? null;
@@ -249,11 +244,7 @@ function createAnswerItem(word) {
     item.className = "answer-item";
     item.textContent = word.text;
 
-    // Alapértelmezett megjelenés.
-
     const defaultColor = "#64748B";
-
-    // Ha ismert a kategória, annak saját színét használjuk.
 
     const backgroundColor = word.category
         ? word.category.color
@@ -262,9 +253,7 @@ function createAnswerItem(word) {
     item.style.backgroundColor = backgroundColor;
     item.style.color = "#FFFFFF";
 
-    // Megnövelt méretek.
-
-    item.style.display = "inline-flex";
+    item.style.display = "flex";
     item.style.alignItems = "center";
     item.style.justifyContent = "center";
 
@@ -315,19 +304,31 @@ function renderSessionAnswers(records) {
         startIndex + CARDS_PER_PAGE
     );
 
+
     visibleRecords.forEach(record => {
+
+        // KÁRTYA
 
         const card = document.createElement("article");
         card.className = "participant-card";
 
+
+        // FEJLÉC
+
         const header = document.createElement("div");
         header.className = "participant-card-header";
 
-        const heading = document.createElement("h3");
-        heading.className = "participant-name";
 
-        heading.textContent =
-            `Résztvevő ${record.ParticipantNumber ?? "–"}`;
+        // Résztvevő sorszáma – fekete körben
+
+        const number = document.createElement("span");
+        number.className = "participant-number";
+
+        number.textContent =
+            record.ParticipantNumber ?? "–";
+
+
+        // Válaszkör állapota
 
         const status = document.createElement("span");
         status.className = "participant-status";
@@ -335,25 +336,35 @@ function renderSessionAnswers(records) {
         status.textContent =
             record.RemainingWords ? "Második kör" : "Első kör";
 
-        header.append(heading, status);
 
+        header.append(number, status);
+
+
+        // FEJLÉC ALATTI ELVÁLASZTÓ
+
+        const divider = document.createElement("div");
+        divider.className = "participant-card-divider";
+
+
+        // KÁRTYA TARTALMA
+
+        const content = document.createElement("div");
+        content.className = "participant-card-content";
+
+
+        // Kérdésverzió
 
         const questionSet = document.createElement("p");
+        questionSet.className = "participant-question-set";
 
         questionSet.textContent =
             `Kérdésverzió: ${formatQuestionSet(record.QuestionSet)}`;
 
 
+        // Válaszok
+
         const wordList = document.createElement("div");
-
         wordList.className = "participant-answers";
-
-        // A válaszsávok elrendezése.
-
-        wordList.style.display = "flex";
-        wordList.style.flexWrap = "wrap";
-        wordList.style.gap = "10px";
-
 
         const words = getInitialWords(record);
 
@@ -362,7 +373,6 @@ function renderSessionAnswers(records) {
             words.forEach(word => {
 
                 const item = createAnswerItem(word);
-
                 wordList.appendChild(item);
 
             });
@@ -375,11 +385,14 @@ function renderSessionAnswers(records) {
         }
 
 
-        card.append(header, questionSet, wordList);
+        content.append(questionSet, wordList);
+
+        card.append(header, divider, content);
 
         participantGrid.appendChild(card);
 
     });
+
 
     renderPagination(totalPages);
 
@@ -398,7 +411,6 @@ function renderPagination(totalPages) {
     const previousButton = document.createElement("button");
 
     previousButton.textContent = "Előző";
-
     previousButton.disabled = currentPage === 1;
 
     previousButton.addEventListener("click", () => {
@@ -418,7 +430,6 @@ function renderPagination(totalPages) {
     const nextButton = document.createElement("button");
 
     nextButton.textContent = "Következő";
-
     nextButton.disabled = currentPage === totalPages;
 
     nextButton.addEventListener("click", () => {
@@ -465,9 +476,7 @@ async function updateSessionAnswers() {
 
 
         if (!response.ok) {
-
             throw new Error(`HTTP-hiba: ${response.status}`);
-
         }
 
 
@@ -482,11 +491,7 @@ async function updateSessionAnswers() {
 
 
         if (!records) {
-
-            throw new Error(
-                "A Flow nem rekordlistát adott vissza."
-            );
-
+            throw new Error("A Flow nem rekordlistát adott vissza.");
         }
 
 
