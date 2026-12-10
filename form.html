@@ -408,58 +408,45 @@
 
   <main>
 
-    <h1>Oktatási válaszgyűjtő</h1>
+    <h1>Résztvevői felület</h1>
 
-    <p class="subtitle">Résztvevői felület</p>
-
-    <!-- Munkamenet adatai -->
-
-    <section class="session-box">
-
+    <!-- A munkamenet azonosítója a háttérben megmarad -->
+    <section class="session-box" hidden>
       <p class="session-label">Munkamenet azonosító</p>
-
       <p class="session-value" id="session-id">Betöltés...</p>
-
     </section>
 
-    <!-- Állapotüzenet -->
-
-    <div
-
-      id="status"
-
-      class="status"
-
-      role="status"
-
-      aria-live="polite"
-
-    >
-
-      A munkamenet adatainak ellenőrzése...
-
-    </div>
-
     <!-- Csatlakozás -->
-
     <button id="join-button" type="button" hidden>
-
       Csatlakozás a munkamenethez
-
     </button>
 
-    <!-- Résztvevői azonosító -->
-
-    <section id="participant-section" class="participant-box" hidden>
-
-      <p class="participant-label">
-
-        A te résztvevői azonosítód
-
+    <!-- Információs doboz -->
+    <div class="info-box">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p>
+        A csatlakozáshoz nyomd meg a fenti gombot.
+        A válaszadás a sikeres csatlakozás után válik elérhetővé.
       </p>
+    </div>
 
+    <!-- Állapotüzenet: csak csatlakozáskor vagy hiba esetén jelenik meg -->
+    <div
+      id="status"
+      class="status"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      A munkamenet adatainak ellenőrzése...
+    </div>
+
+    <!-- Résztvevői azonosító -->
+    <section id="participant-section" class="participant-box" hidden>
+      <p class="participant-label">
+        A te résztvevői azonosítód
+      </p>
       <p class="participant-value" id="participant-id"></p>
-
     </section>
 
     <!-- VÁLASZTÁSI FELÜLET -->
@@ -510,14 +497,7 @@
       </section>
 
     </section>
-
-    <div class="footer">
-
-      Oktatási válaszgyűjtő
-
-    </div>
-
-  </main>
+</main>
 
   <script>
 
@@ -806,6 +786,7 @@ function startSecondRoundCountdown(selectedAnswers) {
           await loadQuestionSet();
         } catch (questionError) {
           answerSection.hidden = true;
+          statusElement.hidden = false;
           statusElement.textContent =
             "Sikeresen csatlakoztál, de a kategóriák betöltése nem sikerült: " +
             questionError.message;
