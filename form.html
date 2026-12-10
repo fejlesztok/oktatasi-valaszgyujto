@@ -469,6 +469,14 @@
     border-radius: 10px;
     font-size: 26px;
 }
+
+    /* Sikeres csatlakozás utáni megjelenés */
+    body.joined .info-box,
+    body.joined #join-button,
+    body.joined #status {
+      display: none !important;
+    }
+
   </style>
 
 </head>
@@ -853,6 +861,7 @@ function startSecondRoundCountdown(selectedAnswers) {
 
         try {
           await loadQuestionSet();
+          document.body.classList.add("joined");
         } catch (questionError) {
           answerSection.hidden = true;
           statusElement.hidden = false;
@@ -861,6 +870,7 @@ function startSecondRoundCountdown(selectedAnswers) {
             questionError.message;
           statusElement.classList.remove("success");
           statusElement.classList.add("error");
+          return;
         }
 
         statusElement.textContent =
