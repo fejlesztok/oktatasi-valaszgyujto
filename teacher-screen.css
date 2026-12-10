@@ -21,7 +21,7 @@ html {
 body {
     min-height: 100vh;
     min-height: 100svh;
-    padding: 4vh 4vw 0;
+    padding: 4vh 4vw 32px;
 
     font-family: Arial, sans-serif;
     color: #222;
