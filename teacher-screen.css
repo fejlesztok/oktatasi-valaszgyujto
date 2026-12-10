@@ -380,3 +380,164 @@ body {
 .participant-answers {
     flex-shrink: 0;
 }
+
+/* ==========================================
+   ÚJ RÉSZTVEVŐI KÁRTYA – MINTA ALAPJÁN
+========================================== */
+
+.participant-card {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 280px;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+
+    background: #fff;
+    border: 1.5px solid #111;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+/* Fejléc */
+
+.participant-card-header {
+    width: 100%;
+    min-height: 70px;
+    padding: 12px 18px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    background: #fff;
+}
+
+/* Sorszámot tartalmazó fekete kör */
+
+.participant-number {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #000;
+    color: #fff;
+
+    border-radius: 50%;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* Első / második kör felirat */
+
+.participant-status {
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    color: #111;
+
+    border-radius: 0;
+
+    font-size: clamp(16px, 1.2vw, 22px);
+    font-weight: 700;
+}
+
+/* Vízszintes elválasztó */
+
+.participant-card-divider {
+    width: 100%;
+    height: 1.5px;
+    flex-shrink: 0;
+
+    background: #111;
+}
+
+/* Kártya belső tartalma */
+
+.participant-card-content {
+    width: 100%;
+    padding: 18px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+
+    flex: 1;
+}
+
+/* Kérdésverzió */
+
+.participant-question-set {
+    margin: 0;
+
+    color: #555;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Válaszok */
+
+.participant-answers {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+/* Színes válaszsávok */
+
+.answer-item {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    font-size: clamp(13px, 1vw, 18px);
+    font-weight: 700;
+    line-height: 1.3;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Kisebb képernyők */
+
+@media (max-width: 1200px) {
+
+    .participant-card {
+        min-height: 260px;
+    }
+
+    .participant-card-header {
+        min-height: 60px;
+    }
+
+    .participant-number {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+
+}
